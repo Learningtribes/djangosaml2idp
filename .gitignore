@@ -9,3 +9,5 @@ htmlcov/
 .tox/
 .venv/
 venv/
+uv.lock
+PKG-INFO
