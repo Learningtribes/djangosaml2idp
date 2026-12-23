@@ -15,7 +15,7 @@ from django.utils.datastructures import MultiValueDictKeyError
 from django.utils.module_loading import import_string
 from django.views.decorators.csrf import csrf_exempt
 from saml2 import BINDING_HTTP_POST, BINDING_HTTP_REDIRECT
-from saml2.authn_context import PASSWORD, AuthnBroker, authn_context_class_ref
+from saml2.authn_context import AuthnBroker, authn_context_class_ref
 from saml2.config import IdPConfig
 from saml2.ident import NameID
 from saml2.metadata import entity_descriptor
@@ -23,6 +23,7 @@ from saml2.s_utils import UnknownPrincipal, UnsupportedBinding
 from saml2.saml import NAMEID_FORMAT_UNSPECIFIED
 from saml2.server import Server
 
+from djangosaml2idp.authn_context import resolve_authn_context_accr
 from djangosaml2idp.processors import BaseProcessor
 
 logger = logging.getLogger(__name__)
@@ -65,6 +66,9 @@ def sso_entry(request):
     if "SigAlg" in passed_data and "Signature" in passed_data:
         request.session["SigAlg"] = passed_data["SigAlg"]
         request.session["Signature"] = passed_data["Signature"]
+    else:
+        request.session.pop("SigAlg", None)
+        request.session.pop("Signature", None)
     return HttpResponseRedirect(reverse("saml_login_process"))
 
 
@@ -80,7 +84,7 @@ def login_process(request):
     except Exception as exc:
         return HttpResponseBadRequest(exc)
 
-    # Redirect-binding signature verification remains disabled (legacy LT behavior).
+    # Redirect-binding signature verification remains disabled; tracked in docs/security-followups.rst.
     binding_out, destination = idp_server.pick_binding(
         service="assertion_consumer_service",
         entity_id=req_info.message.issuer.text,
@@ -105,9 +109,9 @@ def login_process(request):
     sp_mapping = sp_config.get("attribute_mapping", {"username": "username"})
     identity = processor.create_identity(request.user, sp_mapping)
 
-    req_authn_context = req_info.message.requested_authn_context or PASSWORD
+    authn_context_accr = resolve_authn_context_accr(req_info.message.requested_authn_context)
     authn_broker = AuthnBroker()
-    authn_broker.add(authn_context_class_ref(req_authn_context), "")
+    authn_broker.add(authn_context_class_ref(authn_context_accr), "")
 
     try:
         authn_resp = idp_server.create_authn_response(
@@ -118,7 +122,7 @@ def login_process(request):
                 sp_name_qualifier=destination,
                 text=str(_name_id_value(request.user, sp_config)),
             ),
-            authn=authn_broker.get_authn_by_accr(req_authn_context),
+            authn=authn_broker.get_authn_by_accr(authn_context_accr),
             sign_response=idp_server.config.getattr("sign_response", "idp") or False,
             sign_assertion=idp_server.config.getattr("sign_assertion", "idp") or False,
             **resp_args,

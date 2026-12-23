@@ -47,6 +47,8 @@ SAML_IDP_CONFIG = {
                 ],
             },
             "name_id_format": ["urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress"],
+            "sign_response": False,
+            "sign_assertion": False,
         },
     },
 }

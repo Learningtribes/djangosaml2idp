@@ -18,7 +18,9 @@ Run fork tests (Python 3.11+):
 
 ::
 
-    uv run --with pytest --with pytest-django --with 'pysaml2>=7.5.5,<8' \
-        --with 'Django>=5.2' --with django-countries pytest
+    uv run --extra test --with 'Django>=5.2,<6' pytest
+
+Security follow-ups (for example HTTP-Redirect signature verification) are listed in
+``docs/security-followups.rst``.
 
 License: MIT (see LICENSE.txt).

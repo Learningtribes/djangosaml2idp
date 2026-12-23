@@ -1,4 +1,6 @@
-include README.md
+include README.rst
 include LICENSE.txt
-recursive-include djangosaml2idp/templates docs *
+recursive-include djangosaml2idp/templates *
+recursive-include docs *
+recursive-include tests *
 global-exclude *.pyc *.sqlite *.db

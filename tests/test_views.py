@@ -44,3 +44,15 @@ class SsoEntryTests(TestCase):
             "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST",
         )
         self.assertEqual(client.session["RelayState"], "relay2")
+
+    def test_sso_post_clears_stale_redirect_signature_session_keys(self):
+        client = Client()
+        session = client.session
+        session["SigAlg"] = "alg"
+        session["Signature"] = "sig"
+        session.save()
+
+        response = client.post("/idp/sso/post", {"SAMLRequest": "encoded-request"})
+        self.assertEqual(response.status_code, 302)
+        self.assertNotIn("SigAlg", client.session)
+        self.assertNotIn("Signature", client.session)

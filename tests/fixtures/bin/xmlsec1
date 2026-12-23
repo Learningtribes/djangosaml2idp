@@ -1,0 +1,3 @@
+#!/bin/sh
+# Test stub: fork login_process tests do not invoke real xmlsec operations.
+exit 0
