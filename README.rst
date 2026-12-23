@@ -1,7 +1,7 @@
 djangosaml2idp (Learning Tribes fork)
 =====================================
 
-Fork of `OTA-Insight/djangosaml2idp` 0.3.x with Learning Tribes IdP behavior:
+Fork of `OTA-Insight/djangosaml2idp` 0.3.x (**0.3.6** on ``py3-master``) with Learning Tribes IdP behavior:
 
 * Settings-driven service providers via ``SAML_IDP_SPCONFIG`` (no database models).
 * ``BaseProcessor`` maps ``User`` and ``UserProfile`` attributes (including ``django_countries``).

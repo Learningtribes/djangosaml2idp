@@ -16,7 +16,7 @@ def resolve_authn_context_accr(requested_authn_context):
     if not refs:
         return PASSWORD
     first = refs[0] if isinstance(refs, list) else refs
-    text = getattr(first, "text", None)
+    text = (getattr(first, "text", None) or "").strip()
     if text:
         return text
     return PASSWORD

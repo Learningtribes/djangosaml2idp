@@ -25,3 +25,12 @@ class ResolveAuthnContextAccrTests(SimpleTestCase):
 
     def test_defaults_to_password_when_missing(self):
         self.assertEqual(resolve_authn_context_accr(None), PASSWORD)
+
+    def test_blank_authn_context_class_ref_falls_back_to_password(self):
+        request = authn_request_from_string(
+            AUTHN_REQUEST_XML.replace(
+                "urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport",
+                "   ",
+            )
+        )
+        self.assertEqual(resolve_authn_context_accr(request.requested_authn_context), PASSWORD)

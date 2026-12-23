@@ -49,6 +49,7 @@ Homepage = "https://github.com/Learningtribes/djangosaml2idp"
 Repository = "https://github.com/Learningtribes/djangosaml2idp"
 
 [tool.setuptools.packages.find]
+include = ["djangosaml2idp*"]
 exclude = ["tests*"]
 
 [tool.pytest.ini_options]
