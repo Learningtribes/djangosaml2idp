@@ -6,7 +6,7 @@ Fork of `OTA-Insight/djangosaml2idp` 0.3.x with Learning Tribes IdP behavior:
 * Settings-driven service providers via ``SAML_IDP_SPCONFIG`` (no database models).
 * ``BaseProcessor`` maps ``User`` and ``UserProfile`` attributes (including ``django_countries``).
 * Legacy URL layout: ``/idp/sso/post``, ``/idp/sso/redirect``, ``/idp/login/process/``, ``/idp/metadata/``.
-* pysaml2 **7.5.5** HTTP binding compatibility (see ``djangosaml2idp.pysaml2_compat``).
+* Requires platform-pinned **pysaml2 7.5.5** (no ``Entity.unravel`` monkeypatch; stock binding decode).
 
 Open edX **py3-master** installs this package from the ``py3-master`` branch git pin declared
 in ``requirements/py313-internal/runtime-public.in``.

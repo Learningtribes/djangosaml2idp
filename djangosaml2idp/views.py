@@ -23,12 +23,9 @@ from saml2.s_utils import UnknownPrincipal, UnsupportedBinding
 from saml2.saml import NAMEID_FORMAT_UNSPECIFIED
 from saml2.server import Server
 
-from djangosaml2idp.pysaml2_compat import ensure_entity_unravel_patch
 from djangosaml2idp.processors import BaseProcessor
 
 logger = logging.getLogger(__name__)
-
-ensure_entity_unravel_patch()
 
 try:
     idp_sp_config = settings.SAML_IDP_SPCONFIG
