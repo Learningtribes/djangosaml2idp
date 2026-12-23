@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "djangosaml2idp"
+version = "0.3.6"
+description = "SAML 2.0 Identity Provider for Django (Learning Tribes fork)"
+readme = "README.rst"
+license = "MIT"
+license-files = ["LICENSE.txt"]
+requires-python = ">=3.11"
+authors = [
+    { name = "Mathieu Hinderyckx" },
+    { name = "Learning Tribes", email = "dev@learning-tribes.com" },
+]
+keywords = ["django", "pysaml2", "sso", "saml2", "idp"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Framework :: Django :: 4.2",
+    "Framework :: Django :: 5.0",
+    "Framework :: Django :: 5.1",
+    "Framework :: Django :: 5.2",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Security",
+]
+dependencies = [
+    "Django>=4.2",
+    "django-countries>=7.0",
+    "pysaml2>=7.5.5,<8",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8.0",
+    "pytest-django>=4.8",
+]
+
+[project.urls]
+Homepage = "https://github.com/Learningtribes/djangosaml2idp"
+Repository = "https://github.com/Learningtribes/djangosaml2idp"
+
+[tool.setuptools.packages.find]
+include = ["djangosaml2idp*"]
+exclude = ["tests*"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+pythonpath = ["."]
+addopts = "-q"
