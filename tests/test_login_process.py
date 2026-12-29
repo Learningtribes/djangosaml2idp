@@ -92,7 +92,7 @@ class RedirectSignatureTests(TestCase):
         self.config["cert_file"] = str(cert_file)
         self.config["service"]["idp"]["want_authn_requests_signed"] = True
 
-    def _redirect_request(self, sign=True):
+    def _redirect_request(self, sign=True, relay_state=""):
         import re
         import zlib
         from urllib.parse import urlencode
@@ -112,17 +112,21 @@ class RedirectSignatureTests(TestCase):
         from cryptography.hazmat.primitives.asymmetric import padding
 
         sigalg = "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"
-        signed = "SAMLRequest=" + urlencode({"x": saml_request})[2:] + "&SigAlg=" + urlencode({"x": sigalg})[2:]
+        # HTTP-Redirect signature input order is SAMLRequest, RelayState (when present), SigAlg.
+        signed = "SAMLRequest=" + urlencode({"x": saml_request})[2:]
+        if relay_state:
+            signed += "&RelayState=" + urlencode({"x": relay_state})[2:]
+        signed += "&SigAlg=" + urlencode({"x": sigalg})[2:]
         signature = base64.b64encode(self.key.sign(signed.encode("ascii"), padding.PKCS1v15(), hashes.SHA256())).decode("ascii")
         return saml_request, sigalg, signature
 
-    def _login(self, saml_request, sigalg, signature):
+    def _login(self, saml_request, sigalg, signature, relay_state=""):
         client = Client()
         client.force_login(self.user)
         session = client.session
         session["SAMLRequest"] = saml_request
         session["SAMLBinding"] = BINDING_HTTP_REDIRECT
-        session["RelayState"] = ""
+        session["RelayState"] = relay_state
         if sigalg is not None:
             session["SigAlg"] = sigalg
             session["Signature"] = signature
@@ -144,3 +148,14 @@ class RedirectSignatureTests(TestCase):
     def test_unsigned_redirect_request_is_rejected_when_signed_requests_required(self):
         response = self._login(*self._redirect_request(sign=False))
         self.assertEqual(response.status_code, 400)
+
+    def test_signed_redirect_request_with_relay_state_is_accepted(self):
+        # RelayState is part of the HTTP-Redirect signed query when present, and must be
+        # carried through to the SP's POST response.
+        relay_state = "https://sp.example/after-login?next=1"
+        saml_request, sigalg, signature = self._redirect_request(relay_state=relay_state)
+        response = self._login(saml_request, sigalg, signature, relay_state=relay_state)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"SAMLResponse", response.content)
+        self.assertIn(b'name="RelayState"', response.content)
+        self.assertIn(relay_state.encode("ascii"), response.content)
