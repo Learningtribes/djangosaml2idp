@@ -22,12 +22,14 @@ from tests.idp_config import idp_config_with_local_sp_metadata
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 DEFAULT_SIGALG = "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"
+SIGALG_SHA1 = "http://www.w3.org/2000/09/xmldsig#rsa-sha1"
 SIGALG_SHA224 = "http://www.w3.org/2001/04/xmldsig-more#rsa-sha224"
 SIGALG_SHA384 = "http://www.w3.org/2001/04/xmldsig-more#rsa-sha384"
 SIGALG_SHA512 = "http://www.w3.org/2001/04/xmldsig-more#rsa-sha512"
 SIGALG_UNSUPPORTED = "http://example.invalid/xmlsig#rsa-unsupported"
 XMLSEC_DIGEST_SHA256 = "http://www.w3.org/2001/04/xmlenc#sha256"
 SIGALG_HASHES = {
+    SIGALG_SHA1: hashes.SHA1(),
     SIGALG_SHA224: hashes.SHA224(),
     DEFAULT_SIGALG: hashes.SHA256(),
     SIGALG_SHA384: hashes.SHA384(),
@@ -273,7 +275,7 @@ class RedirectSignatureTests(TestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_supported_redirect_signature_algorithms_are_accepted(self):
-        for sigalg in (SIGALG_SHA224, SIGALG_SHA384, SIGALG_SHA512):
+        for sigalg in (SIGALG_SHA1, SIGALG_SHA224, SIGALG_SHA384, SIGALG_SHA512):
             with self.subTest(sigalg=sigalg):
                 response = self._login(*self._redirect_request(sigalg=sigalg))
                 self.assertEqual(response.status_code, 200)
