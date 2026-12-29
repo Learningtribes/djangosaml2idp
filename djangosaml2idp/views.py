@@ -79,12 +79,22 @@ def login_process(request):
     conf.load(copy.deepcopy(settings.SAML_IDP_CONFIG))
     idp_server = Server(config=conf)
     binding_in = request.session.get("SAMLBinding", BINDING_HTTP_POST)
+    parse_kwargs = {}
+    if binding_in == BINDING_HTTP_REDIRECT:
+        # Hand pysaml2 the Redirect-binding query parameters from sso_entry so it can verify
+        # SigAlg / Signature (and enforce want_authn_requests_signed) on the AuthnRequest.
+        parse_kwargs = {
+            "relay_state": request.session.get("RelayState") or None,
+            "sigalg": request.session.get("SigAlg"),
+            "signature": request.session.get("Signature"),
+        }
     try:
-        req_info = idp_server.parse_authn_request(request.session["SAMLRequest"], binding_in)
+        req_info = idp_server.parse_authn_request(
+            request.session["SAMLRequest"], binding_in, **parse_kwargs
+        )
     except Exception as exc:
         return HttpResponseBadRequest(exc)
 
-    # Redirect-binding signature verification remains disabled; tracked in docs/security-followups.rst.
     binding_out, destination = idp_server.pick_binding(
         service="assertion_consumer_service",
         entity_id=req_info.message.issuer.text,

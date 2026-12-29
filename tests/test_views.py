@@ -19,6 +19,10 @@ class ViewHelperTests(SimpleTestCase):
 
 
 class SsoEntryTests(TestCase):
+    def test_sso_redirect_without_saml_request_returns_400(self):
+        response = Client().get("/idp/sso/redirect")
+        self.assertEqual(response.status_code, 400)
+
     def test_sso_redirect_records_redirect_binding(self):
         client = Client()
         response = client.get(
